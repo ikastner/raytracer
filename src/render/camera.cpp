@@ -1,7 +1,17 @@
 #include "camera.h"
 
+#include <cmath>
+
 Camera::Camera(const Vector& position, unsigned int width, unsigned int height)
     : position_(position), width_(width), height_(height) {}
+
+void Camera::lookAt(const Vector& target, const Vector& worldUp, double fovDegrees) {
+    constexpr double kPi = 3.14159265358979323846;
+    forward_ = (target - position_).normalised();
+    right_ = worldUp.cross(forward_).normalised();
+    up_ = forward_.cross(right_);
+    halfHeight_ = std::tan((fovDegrees * kPi / 180.0) / 2.0);
+}
 
 const Vector& Camera::position() const {
     return position_;
@@ -16,8 +26,9 @@ Ray Camera::rayForPixel(unsigned int x, unsigned int y) const {
     const double halfWidth = static_cast<double>(width_) / 2.0;
     const double halfHeight = static_cast<double>(height_) / 2.0;
 
-    const double dx = (static_cast<double>(x) + 0.5 - halfWidth) / halfHeight;
-    const double dy = (halfHeight - (static_cast<double>(y) + 0.5)) / halfHeight;
+    const double u = (static_cast<double>(x) + 0.5 - halfWidth) / halfHeight;
+    const double v = (halfHeight - (static_cast<double>(y) + 0.5)) / halfHeight;
 
-    return Ray(position_, Vector(dx, dy, 1.0));
+    const Vector direction = forward_ + right_ * (u * halfHeight_) + up_ * (v * halfHeight_);
+    return Ray(position_, direction);
 }
