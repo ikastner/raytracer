@@ -34,6 +34,7 @@ add_library(raytracer_core
     src/geometry/ray.cpp
     src/geometry/plane.cpp
     src/geometry/sphere.cpp
+    src/geometry/triangle.cpp
     src/io/png_saver.cpp
     src/light/light.cpp
     src/material/flat_shader.cpp
@@ -67,6 +68,7 @@ add_executable(tests
     tests/geometry/test_ray.cpp
     tests/geometry/test_plane.cpp
     tests/geometry/test_sphere.cpp
+    tests/geometry/test_triangle.cpp
     tests/io/test_png_saver.cpp
     tests/light/test_light.cpp
     tests/material/test_material.cpp
