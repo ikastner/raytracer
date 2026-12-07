@@ -17,6 +17,7 @@ public:
     [[nodiscard]] double length() const;
     [[nodiscard]] Vector normalised() const;
     [[nodiscard]] double dot(const Vector& other) const;
+    [[nodiscard]] Vector cross(const Vector& other) const;
 
     [[nodiscard]] Vector operator+(const Vector& other) const;
     [[nodiscard]] Vector operator-(const Vector& other) const;

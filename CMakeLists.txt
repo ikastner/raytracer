@@ -28,12 +28,26 @@ if(NOT lodepng_POPULATED)
   target_include_directories(lodepng PUBLIC ${lodepng_SOURCE_DIR})
 endif()
 
+FetchContent_Declare(
+  stb
+  GIT_REPOSITORY https://github.com/nothings/stb.git
+  GIT_TAG        master
+)
+FetchContent_GetProperties(stb)
+if(NOT stb_POPULATED)
+  FetchContent_Populate(stb)
+  add_library(stb INTERFACE)
+  target_include_directories(stb SYSTEM INTERFACE ${stb_SOURCE_DIR})
+endif()
+
 # Core library shared by the app and unit tests
 add_library(raytracer_core
     src/colour/colour.cpp
     src/geometry/ray.cpp
     src/geometry/plane.cpp
     src/geometry/sphere.cpp
+    src/geometry/triangle.cpp
+    src/io/jpeg_saver.cpp
     src/io/png_saver.cpp
     src/light/light.cpp
     src/material/flat_shader.cpp
@@ -44,7 +58,7 @@ add_library(raytracer_core
     src/render/scene.cpp
 )
 target_include_directories(raytracer_core PUBLIC src)
-target_link_libraries(raytracer_core PRIVATE raytracer_warnings lodepng)
+target_link_libraries(raytracer_core PRIVATE raytracer_warnings lodepng stb)
 
 # Main executable
 add_executable(raytracer src/main.cpp)
@@ -67,6 +81,8 @@ add_executable(tests
     tests/geometry/test_ray.cpp
     tests/geometry/test_plane.cpp
     tests/geometry/test_sphere.cpp
+    tests/geometry/test_triangle.cpp
+    tests/io/test_jpeg_saver.cpp
     tests/io/test_png_saver.cpp
     tests/light/test_light.cpp
     tests/material/test_material.cpp
@@ -76,7 +92,7 @@ add_executable(tests
     tests/render/test_scene.cpp
 )
 target_include_directories(tests PRIVATE tests)
-target_link_libraries(tests PRIVATE raytracer_core raytracer_warnings Catch2::Catch2WithMain)
+target_link_libraries(tests PRIVATE raytracer_core raytracer_warnings Catch2::Catch2WithMain stb)
 
 include(CTest)
 include(Catch)

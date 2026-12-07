@@ -35,3 +35,18 @@ TEST_CASE("Vector arithmetic and length", "[math]") {
     REQUIRE_THAT(unit.z(), WithinAbs(0.0, 1e-6));
     REQUIRE_THAT(unit.length(), WithinAbs(1.0, 1e-6));
 }
+
+TEST_CASE("Vector cross product", "[math]") {
+    const Vector a(2.0, 3.0, 4.0);
+    const Vector b(5.0, 6.0, 7.0);
+
+    const Vector ab = a.cross(b);
+    REQUIRE_THAT(ab.x(), WithinAbs(-3.0, 1e-6));
+    REQUIRE_THAT(ab.y(), WithinAbs(6.0, 1e-6));
+    REQUIRE_THAT(ab.z(), WithinAbs(-3.0, 1e-6));
+
+    const Vector ba = b.cross(a);
+    REQUIRE_THAT(ba.x(), WithinAbs(3.0, 1e-6));
+    REQUIRE_THAT(ba.y(), WithinAbs(-6.0, 1e-6));
+    REQUIRE_THAT(ba.z(), WithinAbs(3.0, 1e-6));
+}
