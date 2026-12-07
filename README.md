@@ -15,18 +15,18 @@ Licence: [MIT](LICENSE) · [Contributing](CONTRIBUTING.md) · [Code of Conduct](
 ├── .devcontainer/          # Dev container config (VS Code / Zed / CLion)
 ├── .github/                # CI workflow, PR and Issue templates
 ├── docs/
-│   ├── adr/                # Architecture Decision Records (0001–0007)
+│   ├── adr/                # Architecture Decision Records (0001–0008)
 │   ├── discovery/          # Milestone m0 Discovery Report
 │   └── domain/             # Milestone m1 Domain Model (Mermaid)
 ├── src/
 │   ├── colour/             # Colour value object
-│   ├── geometry/           # Shape interface, Sphere, Plane, Ray, HitInfo
-│   ├── io/                 # ImageSaver interface & PngSaver (LodePNG adapter)
+│   ├── geometry/           # Shape interface, Sphere, Plane, Triangle, Ray, HitInfo
+│   ├── io/                 # ImageSaver interface, PngSaver (LodePNG), JpegSaver (stb_image_write)
 │   ├── light/              # Directional Light (sun)
 │   ├── material/           # Material interface, FlatShader, LambertShader
 │   ├── math/               # Vector value object
 │   ├── render/             # Camera, Image, Scene (tracing & shadows)
-│   └── main.cpp            # Composition Root (renders output/m1_scene.png)
+│   └── main.cpp            # Composition Root (renders output/m2_scene.jpg)
 ├── tests/                  # Catch2 unit test suite mirroring src/
 ├── AGENTS.md               # Engineering & TDD rules for AI assistants
 ├── CLAUDE.md               # Entry point pointing to AGENTS.md
@@ -60,6 +60,6 @@ Requires [Docker](https://www.docker.com/) and either:
 | Command | What it does |
 |---------|-------------|
 | `make build` | Configure + compile everything (`-Wall -Wextra -Wpedantic`) |
-| `make run` | Build and render `output/m1_scene.png` |
+| `make run` | Build and render `output/m2_scene.jpg` |
 | `make test` | Build and run the Catch2 test suite via CTest |
 | `make clean` | Delete the `build/` directory |
