@@ -20,6 +20,14 @@ double Vector::dot(const Vector& other) const {
     return x_ * other.x_ + y_ * other.y_ + z_ * other.z_;
 }
 
+Vector Vector::cross(const Vector& other) const {
+    return {
+        y_ * other.z_ - z_ * other.y_,
+        z_ * other.x_ - x_ * other.z_,
+        x_ * other.y_ - y_ * other.x_
+    };
+}
+
 Vector Vector::operator+(const Vector& other) const {
     return {x_ + other.x_, y_ + other.y_, z_ + other.z_};
 }
