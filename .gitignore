@@ -4,4 +4,7 @@ cmake-build-debug/
 .cache/
 compile_commands.json
 .DS_Store
+course-support/
+skills/
 output/*.png
+output/*.jpg
