@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <vector>
 
 #include "colour/colour.h"
@@ -9,6 +10,8 @@ private:
     unsigned int width_ = 0;
     unsigned int height_ = 0;
     std::vector<Colour> pixels_;
+
+    [[nodiscard]] std::size_t index(unsigned int x, unsigned int y) const;
 
 public:
     Image(unsigned int width, unsigned int height);

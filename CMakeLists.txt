@@ -19,7 +19,7 @@ include(FetchContent)
 FetchContent_Declare(
   lodepng
   GIT_REPOSITORY https://github.com/lvandeve/lodepng.git
-  GIT_TAG        master
+  GIT_TAG        079d5f920f602d306fef17e3edeb5810d82c9e55
 )
 FetchContent_GetProperties(lodepng)
 if(NOT lodepng_POPULATED)
@@ -31,7 +31,7 @@ endif()
 FetchContent_Declare(
   stb
   GIT_REPOSITORY https://github.com/nothings/stb.git
-  GIT_TAG        master
+  GIT_TAG        6b5799bae8a1fe3792691ef4b72ae26434c3e799
 )
 FetchContent_GetProperties(stb)
 if(NOT stb_POPULATED)
