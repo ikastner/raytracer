@@ -57,6 +57,7 @@ add_library(raytracer_core
     src/math/vector.cpp
     src/render/camera.cpp
     src/render/image.cpp
+    src/render/renderer.cpp
     src/render/scene.cpp
 )
 target_include_directories(raytracer_core PUBLIC src)
@@ -93,6 +94,7 @@ add_executable(tests
     tests/math/test_vector.cpp
     tests/render/test_camera.cpp
     tests/render/test_image.cpp
+    tests/render/test_renderer.cpp
     tests/render/test_scene.cpp
 )
 target_include_directories(tests PRIVATE tests)

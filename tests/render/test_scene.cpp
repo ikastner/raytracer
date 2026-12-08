@@ -5,13 +5,16 @@
 
 #include "geometry/plane.h"
 #include "geometry/sphere.h"
+#include "geometry/triangle.h"
+#include "material/flat_shader.h"
 #include "material/lambert_shader.h"
 #include "render/scene.h"
 #include "test_helpers.h"
 
 using Catch::Matchers::WithinAbs;
 
-TEST_CASE("Scene::nearestHit returns closest shape regardless of insertion order", "[scene]") {
+TEST_CASE("Scene::nearestHit returns closest shape regardless of insertion order", "[scene]")
+{
     const Light sun(Vector(0.0, 1.0, 0.0), Colour(1.0, 1.0, 1.0));
     const Ray ray(Vector(0.0, 0.0, 0.0), Vector(0.0, 0.0, -1.0));
 
@@ -30,7 +33,8 @@ TEST_CASE("Scene::nearestHit returns closest shape regardless of insertion order
     REQUIRE_THAT(hitB->t, WithinAbs(2.0, 1e-6));
 }
 
-TEST_CASE("Scene::trace shades lit floor and casts shadow under sphere", "[scene]") {
+TEST_CASE("Scene::trace shades lit floor and casts shadow under sphere", "[scene]")
+{
     const Light sun(Vector(0.0, 1.0, 0.0), Colour(1.0, 1.0, 1.0));
     Scene scene(sun, Colour(0.1, 0.2, 0.3));
 
@@ -53,7 +57,8 @@ TEST_CASE("Scene::trace shades lit floor and casts shadow under sphere", "[scene
     requireColoursEqual(scene.trace(skyRay), Colour(0.1, 0.2, 0.3));
 }
 
-TEST_CASE("Scene::trace applies ambient light inside cast shadows", "[scene]") {
+TEST_CASE("Scene::trace applies ambient light inside cast shadows", "[scene]")
+{
     const Light sun(Vector(0.0, 1.0, 0.0), Colour(1.0, 1.0, 1.0));
     Scene scene(sun, Colour(0.0, 0.0, 0.0), 0.15);
 
@@ -66,4 +71,151 @@ TEST_CASE("Scene::trace applies ambient light inside cast shadows", "[scene]") {
     // Floor in shadow receives ambient light: 0.8 * 0.15 = 0.12
     const Ray shadowRay(Vector(0.0, 0.0, -4.0), Vector(0.0, -1.0, 0.0));
     requireColoursEqual(scene.trace(shadowRay), Colour(0.12, 0.12, 0.12));
+}
+
+namespace
+{
+
+    // Mirror floor at y = -1 with a flat-coloured triangle (in the plane x = 2) that the bounced ray hits.
+    Scene mirrorFloorScene(double reflectivity, unsigned int maxReflections)
+    {
+        Scene scene(Light(Vector(0.0, 1.0, 0.0), Colour(1.0, 1.0, 1.0)));
+        scene.setMaxReflections(maxReflections);
+
+        auto floor = std::make_shared<LambertShader>(Colour(0.8, 0.8, 0.8), reflectivity);
+        auto wall = std::make_shared<FlatShader>(Colour(0.2, 0.4, 0.6));
+
+        scene.addShape(std::make_unique<Plane>(Vector(0.0, -1.0, 0.0), Vector(0.0, 1.0, 0.0), floor));
+        scene.addShape(std::make_unique<Triangle>(Vector(2.0, 0.0, -1.0),
+                                                  Vector(2.0, 0.0, 1.0),
+                                                  Vector(2.0, 2.0, 0.0),
+                                                  wall));
+        return scene;
+    }
+
+    // Comes down at 45 degrees, hits the floor at (0, -1, 0), bounces up towards the sphere.
+    Ray diagonalRay()
+    {
+        return Ray(Vector(-1.0, 0.0, 0.0), Vector(1.0, -1.0, 0.0).normalised());
+    }
+
+} // namespace
+
+TEST_CASE("Scene::trace ignores mirrors when maxReflections is 0", "[scene][reflection]")
+{
+    const Scene scene = mirrorFloorScene(1.0, 0);
+
+    requireColoursEqual(scene.trace(diagonalRay()), Colour(0.8, 0.8, 0.8));
+}
+
+TEST_CASE("Scene::trace shows only the reflected colour on a perfect mirror", "[scene][reflection]")
+{
+    const Scene scene = mirrorFloorScene(1.0, 1);
+
+    requireColoursEqual(scene.trace(diagonalRay()), Colour(0.2, 0.4, 0.6));
+}
+
+TEST_CASE("Scene::trace blends local and reflected colour by reflectivity", "[scene][reflection]")
+{
+    const Scene scene = mirrorFloorScene(0.5, 1);
+
+    // 0.5 * (0.8, 0.8, 0.8) + 0.5 * (0.2, 0.4, 0.6)
+    requireColoursEqual(scene.trace(diagonalRay()), Colour(0.5, 0.6, 0.7));
+}
+
+namespace
+{
+
+    // Minimal test material: constant colour, configurable reflectivity.
+    class FixedMirror : public Material
+    {
+    private:
+        Colour colour_;
+        double reflectivity_ = 0.0;
+
+    public:
+        FixedMirror(const Colour &colour, double reflectivity)
+            : colour_(colour), reflectivity_(reflectivity) {}
+
+        [[nodiscard]] Colour shade(const HitInfo &, const Light &) const override { return colour_; }
+        [[nodiscard]] double reflectivity() const override { return reflectivity_; }
+    };
+
+    // Red mirror floor at y = -1 facing a blue mirror ceiling at y = 3.
+    // The light travels along x, parallel to both planes, so nothing is ever in shadow.
+    Scene facingMirrorsScene(double reflectivity, unsigned int maxReflections)
+    {
+        Scene scene(Light(Vector(1.0, 0.0, 0.0), Colour(1.0, 1.0, 1.0)));
+        scene.setMaxReflections(maxReflections);
+
+        auto floor = std::make_shared<FixedMirror>(Colour(1.0, 0.0, 0.0), reflectivity);
+        auto ceiling = std::make_shared<FixedMirror>(Colour(0.0, 0.0, 1.0), reflectivity);
+
+        scene.addShape(std::make_unique<Plane>(Vector(0.0, -1.0, 0.0), Vector(0.0, 1.0, 0.0), floor));
+        scene.addShape(std::make_unique<Plane>(Vector(0.0, 3.0, 0.0), Vector(0.0, -1.0, 0.0), ceiling));
+        return scene;
+    }
+
+} // namespace
+
+TEST_CASE("Scene::trace returns the background when the reflected ray escapes", "[scene][reflection]")
+{
+    Scene scene(Light(Vector(0.0, 1.0, 0.0), Colour(1.0, 1.0, 1.0)), Colour(0.1, 0.2, 0.3));
+    scene.setMaxReflections(1);
+    auto floor = std::make_shared<LambertShader>(Colour(0.8, 0.8, 0.8), 1.0);
+    scene.addShape(std::make_unique<Plane>(Vector(0.0, -1.0, 0.0), Vector(0.0, 1.0, 0.0), floor));
+
+    requireColoursEqual(scene.trace(diagonalRay()), Colour(0.1, 0.2, 0.3));
+}
+
+TEST_CASE("Scene::trace does not bounce when reflectivity is 0", "[scene][reflection]")
+{
+    requireColoursEqual(facingMirrorsScene(0.0, 5).trace(diagonalRay()), Colour(1.0, 0.0, 0.0));
+}
+
+TEST_CASE("Scene::trace stops bouncing at maxReflections", "[scene][reflection]")
+{
+    // floor, ceiling, floor: 0.5*F + 0.5*(0.5*C + 0.5*F) = 0.75*F + 0.25*C
+    requireColoursEqual(facingMirrorsScene(0.5, 2).trace(diagonalRay()), Colour(0.75, 0.0, 0.25));
+}
+
+TEST_CASE("Scene::trace terminates between two facing perfect mirrors", "[scene][reflection]")
+{
+    // Hits alternate floor, ceiling, floor, ceiling: the 4th hit (depth 3) is the ceiling.
+    requireColoursEqual(facingMirrorsScene(1.0, 3).trace(diagonalRay()), Colour(0.0, 0.0, 1.0));
+}
+
+namespace
+{
+
+    // Mirror floor reflecting a lit wall; an optional sphere above the wall hit point blocks the sun.
+    Scene shadowInMirrorScene(bool withBlocker)
+    {
+        Scene scene(Light(Vector(0.0, 1.0, 0.0), Colour(1.0, 1.0, 1.0)), Colour(0.0, 0.0, 0.0), 0.15);
+        scene.setMaxReflections(1);
+
+        auto floor = std::make_shared<LambertShader>(Colour(0.8, 0.8, 0.8), 1.0);
+        auto wall = std::make_shared<FlatShader>(Colour(0.2, 0.4, 0.6));
+
+        scene.addShape(std::make_unique<Plane>(Vector(0.0, -1.0, 0.0), Vector(0.0, 1.0, 0.0), floor));
+        scene.addShape(std::make_unique<Triangle>(Vector(2.0, 0.0, -1.0),
+                                                  Vector(2.0, 0.0, 1.0),
+                                                  Vector(2.0, 2.0, 0.0),
+                                                  wall));
+        if (withBlocker)
+        {
+            scene.addShape(std::make_unique<Sphere>(Vector(2.0, 3.0, 0.0), 0.5));
+        }
+        return scene;
+    }
+
+} // namespace
+
+TEST_CASE("Scene::trace shows a cast shadow seen in a mirror", "[scene][reflection]")
+{
+    // The mirror shows the wall point (2, 1, 0). Lit, it keeps its colour.
+    requireColoursEqual(shadowInMirrorScene(false).trace(diagonalRay()), Colour(0.2, 0.4, 0.6));
+
+    // With a sphere above that point the reflected wall is in shadow: ambient only, 0.15 * colour.
+    requireColoursEqual(shadowInMirrorScene(true).trace(diagonalRay()), Colour(0.03, 0.06, 0.09));
 }
