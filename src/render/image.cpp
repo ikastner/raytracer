@@ -27,3 +27,16 @@ void Image::setPixel(unsigned int x, unsigned int y, const Colour& colour) {
 const Colour& Image::pixelAt(unsigned int x, unsigned int y) const {
     return pixels_[index(x, y)];
 }
+
+void Image::blit(const Image& tileImage, unsigned int dstX, unsigned int dstY) {
+    const unsigned int tileW = tileImage.getWidth();
+    const unsigned int tileH = tileImage.getHeight();
+    if (dstX > width_ || tileW > width_ - dstX || dstY > height_ || tileH > height_ - dstY) {
+        throw std::out_of_range("Tile blit exceeds destination image bounds");
+    }
+    for (unsigned int y = 0; y < tileH; ++y) {
+        for (unsigned int x = 0; x < tileW; ++x) {
+            setPixel(dstX + x, dstY + y, tileImage.pixelAt(x, y));
+        }
+    }
+}
