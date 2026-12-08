@@ -5,6 +5,10 @@
 Camera::Camera(const Vector& position, unsigned int width, unsigned int height)
     : position_(position), width_(width), height_(height) {}
 
+Camera Camera::fromScreen([[maybe_unused]] const ScreenSpec& spec) {
+    return Camera(Vector(0.0, 0.0, 0.0));
+}
+
 void Camera::lookAt(const Vector& target, const Vector& worldUp, double fovDegrees) {
     constexpr double kPi = 3.14159265358979323846;
     forward_ = (target - position_).normalised();

@@ -3,6 +3,14 @@
 #include "geometry/ray.h"
 #include "math/vector.h"
 
+struct ScreenSpec {
+    Vector eye;
+    Vector screenCentre;
+    double screenWidth = 1.0;
+    unsigned int width = 1;
+    unsigned int height = 1;
+};
+
 class Camera {
 private:
     Vector position_;
@@ -15,6 +23,9 @@ private:
 
 public:
     explicit Camera(const Vector& position, unsigned int width = 1, unsigned int height = 1);
+
+    // Creates a camera positioned at eye looking through a virtual screen centred at screenCentre.
+    [[nodiscard]] static Camera fromScreen(const ScreenSpec& spec);
 
     // Orients the camera toward target with a vertical field of view in degrees.
     void lookAt(const Vector& target, const Vector& worldUp, double fovDegrees);
