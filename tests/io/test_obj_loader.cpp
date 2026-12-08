@@ -3,6 +3,8 @@
 
 #include <memory>
 #include <sstream>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 #include "geometry/mesh.h"
@@ -12,6 +14,45 @@
 #include "test_helpers.h"
 
 using Catch::Matchers::WithinAbs;
+
+TEST_CASE("ObjLoader splits a quad into triangles 1-2-3 and 1-3-4", "[obj]") {
+    std::string face;
+    SECTION("Position indices") {
+        face = "f 1 2 3 4\n";
+    }
+    SECTION("Position texture and normal references") {
+        face = "f 1/4/1 2/3/1 3/2/1 4/1/1\n";
+    }
+    std::istringstream input(
+        "v 0 0 5\nv 4 0 5\nv 3 2 5\nv -1 3 5\n"
+        "vt 0.2 0.7\nvt 0.8 0.3\nvt 0.4 0.9\nvt 0.1 0.6\n"
+        "vn 0 0 1\n" + face);
+    const ObjLoader loader;
+
+    const auto triangles = loader.load(input);
+
+    REQUIRE(triangles.size() == 2);
+    requireVectorsEqual(triangles[0][0], Vector(0.0, 0.0, 5.0));
+    requireVectorsEqual(triangles[0][1], Vector(4.0, 0.0, 5.0));
+    requireVectorsEqual(triangles[0][2], Vector(3.0, 2.0, 5.0));
+    requireVectorsEqual(triangles[1][0], Vector(0.0, 0.0, 5.0));
+    requireVectorsEqual(triangles[1][1], Vector(3.0, 2.0, 5.0));
+    requireVectorsEqual(triangles[1][2], Vector(-1.0, 3.0, 5.0));
+}
+
+TEST_CASE("ObjLoader rejects faces without three or four vertices", "[obj]") {
+    std::string face;
+    SECTION("No vertices") { face = "f\n"; }
+    SECTION("One vertex") { face = "f 1\n"; }
+    SECTION("Two vertices") { face = "f 1 2\n"; }
+    SECTION("Five vertices") { face = "f 1 2 3 4 5\n"; }
+    SECTION("Six vertices") { face = "f 1 2 3 4 5 6\n"; }
+    std::istringstream input(
+        "v 0 0 5\nv 4 0 5\nv 3 2 5\nv -1 3 5\nv -2 1 5\nv -1 -1 5\n" + face);
+    const ObjLoader loader;
+
+    REQUIRE_THROWS_AS(static_cast<void>(loader.load(input)), std::invalid_argument);
+}
 
 TEST_CASE("Loaded OBJ mesh preserves its material and shades the scene", "[obj][mesh][material]") {
     std::istringstream input("v 0 0 5\nv 4 0 5\nv 1 3 5\nf 1 2 3\n");
