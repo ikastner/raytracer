@@ -5,6 +5,20 @@
 Camera::Camera(const Vector& position, unsigned int width, unsigned int height)
     : position_(position), width_(width), height_(height) {}
 
+Camera Camera::fromScreen(const ScreenSpec& spec) {
+    const Vector screenDirection = spec.screenCentre - spec.eye;
+    const Vector forward = screenDirection.normalised();
+    const Vector right = Vector(0.0, 1.0, 0.0).cross(forward).normalised();
+
+    Camera camera(spec.eye, spec.width, spec.height);
+    camera.forward_ = forward;
+    camera.right_ = right;
+    camera.up_ = forward.cross(right);
+    camera.halfHeight_ = spec.screenWidth * static_cast<double>(spec.height)
+        / static_cast<double>(spec.width) / (2.0 * screenDirection.length());
+    return camera;
+}
+
 void Camera::lookAt(const Vector& target, const Vector& worldUp, double fovDegrees) {
     constexpr double kPi = 3.14159265358979323846;
     forward_ = (target - position_).normalised();
