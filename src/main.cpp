@@ -16,8 +16,25 @@
 #include "render/renderer.h"
 #include "render/scene.h"
 
-int main()
+int main(int argc, char* argv[])
 {
+    std::string outputPath = "output/render.png";
+
+    if (argc >= 2)
+    {
+        const std::string arg1 = argv[1];
+        if (arg1.size() >= 5 && arg1.substr(arg1.size() - 5) == ".json")
+        {
+            std::cerr << "Error: JSON scene loading is not yet available (pending issue #6).\n";
+            return 1;
+        }
+        outputPath = arg1;
+    }
+    if (argc >= 3)
+    {
+        outputPath = argv[2];
+    }
+
     constexpr unsigned int width = 1200;
     constexpr unsigned int height = 800;
 
@@ -48,15 +65,8 @@ int main()
     scene.addShape(std::make_unique<Plane>(Vector(0.0, -1.0, 0.0), Vector(0.0, 1.0, 0.0), floorMaterial));
 
     const Camera camera(Vector(0.0, 0.5, -3.5), width, height);
-    Image img(width, height);
-
-    for (unsigned int y = 0; y < height; ++y)
-    {
-        for (unsigned int x = 0; x < width; ++x)
-        {
-            img.setPixel(x, y, scene.trace(camera.rayForPixel(x, y)));
-        }
-    }
+    const Renderer renderer;
+    const Image img = renderer.render(scene, camera, width, height);
 
     const PngSaver saver(outputPath);
     saver.save(img);
