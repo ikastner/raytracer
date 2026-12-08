@@ -54,6 +54,7 @@ add_library(raytracer_core
     src/material/lambert_shader.cpp
     src/math/vector.cpp
     src/net/framing.cpp
+    src/net/tcp_socket.cpp
     src/render/camera.cpp
     src/render/image.cpp
     src/render/scene.cpp
@@ -89,6 +90,7 @@ add_executable(tests
     tests/material/test_material.cpp
     tests/math/test_vector.cpp
     tests/net/test_framing.cpp
+    tests/net/test_tcp_socket.cpp
     tests/render/test_camera.cpp
     tests/render/test_image.cpp
     tests/render/test_scene.cpp
