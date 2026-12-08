@@ -71,5 +71,5 @@ Colour Scene::trace(const Ray &ray, unsigned int depth) const
 
     const Vector bounced = ray.direction().normalised().reflect(hit->normal);
     const Colour reflected = trace(Ray(hit->point, bounced), depth + 1);
-    return local * (1.0 - reflectivity) + reflected * reflectivity;
+    return local + reflected * reflectivity;
 }

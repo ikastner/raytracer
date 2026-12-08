@@ -108,19 +108,20 @@ TEST_CASE("Scene::trace ignores mirrors when maxReflections is 0", "[scene][refl
     requireColoursEqual(scene.trace(diagonalRay()), Colour(0.8, 0.8, 0.8));
 }
 
-TEST_CASE("Scene::trace shows only the reflected colour on a perfect mirror", "[scene][reflection]")
+TEST_CASE("Scene::trace adds reflected colour on a full mirror", "[scene][reflection]")
 {
     const Scene scene = mirrorFloorScene(1.0, 1);
 
-    requireColoursEqual(scene.trace(diagonalRay()), Colour(0.2, 0.4, 0.6));
+    // local (0.8, 0.8, 0.8) + 1.0 * reflected (0.2, 0.4, 0.6)
+    requireColoursEqual(scene.trace(diagonalRay()), Colour(1.0, 1.2, 1.4));
 }
 
-TEST_CASE("Scene::trace blends local and reflected colour by reflectivity", "[scene][reflection]")
+TEST_CASE("Scene::trace adds local and reflected colour scaled by reflectivity", "[scene][reflection]")
 {
     const Scene scene = mirrorFloorScene(0.5, 1);
 
-    // 0.5 * (0.8, 0.8, 0.8) + 0.5 * (0.2, 0.4, 0.6)
-    requireColoursEqual(scene.trace(diagonalRay()), Colour(0.5, 0.6, 0.7));
+    // (0.8, 0.8, 0.8) + 0.5 * (0.2, 0.4, 0.6)
+    requireColoursEqual(scene.trace(diagonalRay()), Colour(0.9, 1.0, 1.1));
 }
 
 namespace
@@ -158,14 +159,15 @@ namespace
 
 } // namespace
 
-TEST_CASE("Scene::trace returns the background when the reflected ray escapes", "[scene][reflection]")
+TEST_CASE("Scene::trace adds background when the reflected ray escapes", "[scene][reflection]")
 {
     Scene scene(Light(Vector(0.0, 1.0, 0.0), Colour(1.0, 1.0, 1.0)), Colour(0.1, 0.2, 0.3));
     scene.setMaxReflections(1);
     auto floor = std::make_shared<LambertShader>(Colour(0.8, 0.8, 0.8), 1.0);
     scene.addShape(std::make_unique<Plane>(Vector(0.0, -1.0, 0.0), Vector(0.0, 1.0, 0.0), floor));
 
-    requireColoursEqual(scene.trace(diagonalRay()), Colour(0.1, 0.2, 0.3));
+    // local (0.8, 0.8, 0.8) + 1.0 * background (0.1, 0.2, 0.3)
+    requireColoursEqual(scene.trace(diagonalRay()), Colour(0.9, 1.0, 1.1));
 }
 
 TEST_CASE("Scene::trace does not bounce when reflectivity is 0", "[scene][reflection]")
@@ -175,14 +177,14 @@ TEST_CASE("Scene::trace does not bounce when reflectivity is 0", "[scene][reflec
 
 TEST_CASE("Scene::trace stops bouncing at maxReflections", "[scene][reflection]")
 {
-    // floor, ceiling, floor: 0.5*F + 0.5*(0.5*C + 0.5*F) = 0.75*F + 0.25*C
-    requireColoursEqual(facingMirrorsScene(0.5, 2).trace(diagonalRay()), Colour(0.75, 0.0, 0.25));
+    // floor, ceiling, floor: F + 0.5 * (C + 0.5 * F) = 1.25 * F + 0.5 * C
+    requireColoursEqual(facingMirrorsScene(0.5, 2).trace(diagonalRay()), Colour(1.25, 0.0, 0.5));
 }
 
 TEST_CASE("Scene::trace terminates between two facing perfect mirrors", "[scene][reflection]")
 {
-    // Hits alternate floor, ceiling, floor, ceiling: the 4th hit (depth 3) is the ceiling.
-    requireColoursEqual(facingMirrorsScene(1.0, 3).trace(diagonalRay()), Colour(0.0, 0.0, 1.0));
+    // Hits alternate floor, ceiling, floor, ceiling: F + C + F + C = (2, 0, 2)
+    requireColoursEqual(facingMirrorsScene(1.0, 3).trace(diagonalRay()), Colour(2.0, 0.0, 2.0));
 }
 
 namespace
@@ -213,9 +215,9 @@ namespace
 
 TEST_CASE("Scene::trace shows a cast shadow seen in a mirror", "[scene][reflection]")
 {
-    // The mirror shows the wall point (2, 1, 0). Lit, it keeps its colour.
-    requireColoursEqual(shadowInMirrorScene(false).trace(diagonalRay()), Colour(0.2, 0.4, 0.6));
+    // local floor (0.8, 0.8, 0.8) + 1.0 * lit wall (0.2, 0.4, 0.6)
+    requireColoursEqual(shadowInMirrorScene(false).trace(diagonalRay()), Colour(1.0, 1.2, 1.4));
 
     // With a sphere above that point the reflected wall is in shadow: ambient only, 0.15 * colour.
-    requireColoursEqual(shadowInMirrorScene(true).trace(diagonalRay()), Colour(0.03, 0.06, 0.09));
+    requireColoursEqual(shadowInMirrorScene(true).trace(diagonalRay()), Colour(0.83, 0.86, 0.89));
 }
