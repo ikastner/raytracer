@@ -4,6 +4,7 @@
 #include <cerrno>
 #include <cstddef>
 #include <stdexcept>
+#include <sys/socket.h>
 #include <unistd.h>
 
 namespace net {
@@ -11,9 +12,19 @@ namespace net {
 namespace {
 
 void writeAll(int fd, const char* data, std::size_t size) {
+#if !defined(MSG_NOSIGNAL) && defined(SO_NOSIGPIPE)
+    const int noSigPipe = 1;
+    ::setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, sizeof(noSigPipe));
+#endif
+    constexpr int sendFlags =
+#ifdef MSG_NOSIGNAL
+        MSG_NOSIGNAL;
+#else
+        0;
+#endif
     std::size_t written = 0;
     while (written < size) {
-        const ssize_t n = ::write(fd, data + written, size - written);
+        const ssize_t n = ::send(fd, data + written, size - written, sendFlags);
         if (n < 0) {
             if (errno == EINTR) {
                 continue;

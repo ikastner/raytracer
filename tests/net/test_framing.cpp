@@ -81,3 +81,11 @@ TEST_CASE("net::readFrame throws on premature EOF", "[net]") {
 
     REQUIRE_THROWS_AS(net::readFrame(sp.fds[1]), std::runtime_error);
 }
+
+TEST_CASE("net::writeFrame throws instead of raising SIGPIPE when peer is closed", "[net]") {
+    SocketPair sp;
+    ::close(sp.fds[1]);
+    sp.fds[1] = -1;
+
+    REQUIRE_THROWS_AS(net::writeFrame(sp.fds[0], R"({"type":"hello"})"), std::runtime_error);
+}
