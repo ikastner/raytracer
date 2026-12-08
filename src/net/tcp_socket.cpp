@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <sys/socket.h>
 #include <sys/time.h>
+#include <thread>
 #include <unistd.h>
 
 #include "net/framing.h"
@@ -105,6 +106,21 @@ TcpSocket TcpSocket::connectTo(const std::string& host, std::uint16_t port) {
         throw std::runtime_error("Failed to connect to " + host + ":" + portStr);
     }
     return TcpSocket(connectedFd);
+}
+
+TcpSocket TcpSocket::connectWithRetry(const std::string& host, std::uint16_t port, RetryPolicy policy) {
+    unsigned int attempts = 0;
+    while (true) {
+        try {
+            return connectTo(host, port);
+        } catch (const std::runtime_error&) {
+            ++attempts;
+            if (policy.maxAttempts > 0 && attempts >= policy.maxAttempts) {
+                throw;
+            }
+            std::this_thread::sleep_for(policy.delay);
+        }
+    }
 }
 
 TcpServer::TcpServer(int fd, std::uint16_t port) : fd_(fd), port_(port) {}

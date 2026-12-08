@@ -7,6 +7,11 @@
 
 namespace net {
 
+struct RetryPolicy {
+    std::chrono::milliseconds delay = std::chrono::seconds(1);
+    unsigned int maxAttempts = 0;  // 0 = retry indefinitely
+};
+
 class TcpSocket {
 private:
     int fd_ = -1;
@@ -31,6 +36,11 @@ public:
     [[nodiscard]] std::string receiveFrame() const;
 
     [[nodiscard]] static TcpSocket connectTo(const std::string& host, std::uint16_t port);
+    [[nodiscard]] static TcpSocket connectWithRetry(
+        const std::string& host,
+        std::uint16_t port,
+        RetryPolicy policy = {}
+    );
 };
 
 class TcpServer {
