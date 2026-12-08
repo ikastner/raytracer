@@ -2,10 +2,12 @@
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
 #include "math/vector.h"
+#include "test_helpers.h"
 
 using Catch::Matchers::WithinAbs;
 
-TEST_CASE("Vector arithmetic and length", "[math]") {
+TEST_CASE("Vector arithmetic and length", "[math]")
+{
     const Vector a(1.0, 2.0, 3.0);
     const Vector b(4.0, -1.0, 2.0);
 
@@ -36,7 +38,8 @@ TEST_CASE("Vector arithmetic and length", "[math]") {
     REQUIRE_THAT(unit.length(), WithinAbs(1.0, 1e-6));
 }
 
-TEST_CASE("Vector cross product", "[math]") {
+TEST_CASE("Vector cross product", "[math]")
+{
     const Vector a(2.0, 3.0, 4.0);
     const Vector b(5.0, 6.0, 7.0);
 
@@ -49,4 +52,19 @@ TEST_CASE("Vector cross product", "[math]") {
     REQUIRE_THAT(ba.x(), WithinAbs(3.0, 1e-6));
     REQUIRE_THAT(ba.y(), WithinAbs(-6.0, 1e-6));
     REQUIRE_THAT(ba.z(), WithinAbs(3.0, 1e-6));
+}
+
+TEST_CASE("Vector::reflect mirrors a direction about a unit normal", "[math]")
+{
+    // Head-on: D = (0,0,1), N = (0,0,-1) -> straight back
+    requireVectorsEqual(Vector(0.0, 0.0, 1.0).reflect(Vector(0.0, 0.0, -1.0)),
+                        Vector(0.0, 0.0, -1.0));
+
+    // Oblique: D = (1,-1,0) hits a floor with N = (0,1,0) -> bounces up
+    requireVectorsEqual(Vector(1.0, -1.0, 0.0).reflect(Vector(0.0, 1.0, 0.0)),
+                        Vector(1.0, 1.0, 0.0));
+
+    // Grazing: D parallel to the surface is unchanged
+    requireVectorsEqual(Vector(1.0, 0.0, 0.0).reflect(Vector(0.0, 1.0, 0.0)),
+                        Vector(1.0, 0.0, 0.0));
 }
