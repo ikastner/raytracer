@@ -1,12 +1,16 @@
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <memory>
+#include <vector>
 
 #include "colour/colour.h"
+#include "geometry/mesh.h"
 #include "geometry/plane.h"
 #include "geometry/sphere.h"
 #include "geometry/triangle.h"
 #include "io/jpeg_saver.h"
+#include "io/obj_loader.h"
 #include "light/light.h"
 #include "material/lambert_shader.h"
 #include "math/vector.h"
@@ -31,12 +35,13 @@ int main() {
     auto floorMaterial = std::make_shared<LambertShader>(Colour(0.75, 0.75, 0.75));
 
     scene.addShape(std::make_unique<Sphere>(Vector(-0.9, 0.0, 1.2), 1.0, sphereMaterial));
-    scene.addShape(std::make_unique<Triangle>(
-        Vector(0.3, -1.0, 0.8),
-        Vector(2.3, -1.0, 1.6),
-        Vector(1.1, 1.2, 1.2),
-        triangleMaterial
-    ));
+    std::ifstream model("triangle.obj");
+    const ObjLoader loader;
+    std::vector<Triangle> triangles;
+    for (const auto& vertices : loader.load(model)) {
+        triangles.emplace_back(vertices[0], vertices[1], vertices[2], triangleMaterial);
+    }
+    scene.addShape(std::make_unique<Mesh>(triangles));
     scene.addShape(std::make_unique<Plane>(Vector(0.0, -1.0, 0.0), Vector(0.0, 1.0, 0.0), floorMaterial));
 
     const Camera camera(Vector(0.0, 0.5, -3.5), width, height);
