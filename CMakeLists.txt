@@ -57,6 +57,7 @@ add_library(raytracer_core
     src/net/tcp_socket.cpp
     src/render/camera.cpp
     src/render/image.cpp
+    src/render/renderer.cpp
     src/render/scene.cpp
 )
 target_include_directories(raytracer_core PUBLIC src)
@@ -93,6 +94,7 @@ add_executable(tests
     tests/net/test_tcp_socket.cpp
     tests/render/test_camera.cpp
     tests/render/test_image.cpp
+    tests/render/test_renderer.cpp
     tests/render/test_scene.cpp
 )
 target_include_directories(tests PRIVATE tests)
