@@ -1,0 +1,16 @@
+{
+  "image": {"width": 3, "height": 5},
+  "camera": {
+    "eye": [0, 0, -1],
+    "screenCentre": [0, 0, 1],
+    "screenWidth": 2
+  },
+  "reflections": 0,
+  "ambient": 0.1,
+  "background": [0.1, 0.2, 0.3],
+  "sun": {
+    "direction": [1, -1.5, 0.8],
+    "colour": [1, 1, 1]
+  },
+  "objects": []
+}

@@ -109,3 +109,14 @@ target_link_libraries(tests PRIVATE raytracer_core raytracer_warnings Catch2::Ca
 include(CTest)
 include(Catch)
 catch_discover_tests(tests)
+
+add_test(
+  NAME "Raytracer loads a JSON scene"
+  COMMAND raytracer
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/io/scene_cli.json"
+    "${CMAKE_CURRENT_BINARY_DIR}/scene_cli_test.png"
+)
+set_tests_properties(
+  "Raytracer loads a JSON scene"
+  PROPERTIES PASS_REGULAR_EXPRESSION "Rendered .*\\(3x5\\)"
+)
