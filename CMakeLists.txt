@@ -40,6 +40,14 @@ if(NOT stb_POPULATED)
   target_include_directories(stb SYSTEM INTERFACE ${stb_SOURCE_DIR})
 endif()
 
+set(JSON_BuildTests OFF CACHE INTERNAL "")
+FetchContent_Declare(
+  nlohmann_json
+  GIT_REPOSITORY https://github.com/nlohmann/json.git
+  GIT_TAG        v3.11.3
+)
+FetchContent_MakeAvailable(nlohmann_json)
+
 # Core library shared by the app and unit tests
 add_library(raytracer_core
     src/colour/colour.cpp
@@ -51,6 +59,7 @@ add_library(raytracer_core
     src/io/jpeg_saver.cpp
     src/io/obj_loader.cpp
     src/io/png_saver.cpp
+    src/io/scene_loader.cpp
     src/light/light.cpp
     src/material/flat_shader.cpp
     src/material/lambert_shader.cpp
@@ -61,7 +70,7 @@ add_library(raytracer_core
     src/render/scene.cpp
 )
 target_include_directories(raytracer_core PUBLIC src)
-target_link_libraries(raytracer_core PRIVATE raytracer_warnings lodepng stb)
+target_link_libraries(raytracer_core PRIVATE raytracer_warnings lodepng stb nlohmann_json::nlohmann_json)
 
 # Main executable
 add_executable(raytracer src/main.cpp)
@@ -89,6 +98,7 @@ add_executable(tests
     tests/io/test_jpeg_saver.cpp
     tests/io/test_obj_loader.cpp
     tests/io/test_png_saver.cpp
+    tests/io/test_scene_loader.cpp
     tests/light/test_light.cpp
     tests/material/test_material.cpp
     tests/math/test_vector.cpp
@@ -103,3 +113,14 @@ target_link_libraries(tests PRIVATE raytracer_core raytracer_warnings Catch2::Ca
 include(CTest)
 include(Catch)
 catch_discover_tests(tests)
+
+add_test(
+  NAME "Raytracer loads a JSON scene"
+  COMMAND raytracer
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/io/scene_cli.json"
+    "${CMAKE_CURRENT_BINARY_DIR}/scene_cli_test.png"
+)
+set_tests_properties(
+  "Raytracer loads a JSON scene"
+  PROPERTIES PASS_REGULAR_EXPRESSION "Rendered .*\\(3x5\\)"
+)
