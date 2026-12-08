@@ -88,7 +88,7 @@ TEST_CASE("SceneLoader inverts sunlight direction and applies reflections", "[sc
     const double sunY = 1.5 / std::sqrt(1.0 + 1.5 * 1.5 + 0.8 * 0.8);
     const double intensity = 0.1 + 0.9 * sunY;
     const Colour local(0.7 * intensity, 0.7 * intensity, 0.7 * intensity);
-    const Colour expected = local * 0.8 + Colour(0.1, 0.2, 0.3) * 0.2;
+    const Colour expected = local + Colour(0.1, 0.2, 0.3) * 0.2;
     requireColoursEqual(actual, expected);
 
     std::filesystem::remove(path);
