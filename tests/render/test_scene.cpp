@@ -122,3 +122,65 @@ TEST_CASE("Scene::trace blends local and reflected colour by reflectivity", "[sc
     // 0.5 * (0.8, 0.8, 0.8) + 0.5 * (0.2, 0.4, 0.6)
     requireColoursEqual(scene.trace(diagonalRay()), Colour(0.5, 0.6, 0.7));
 }
+
+namespace
+{
+
+    // Minimal test material: constant colour, configurable reflectivity.
+    class FixedMirror : public Material
+    {
+    private:
+        Colour colour_;
+        double reflectivity_ = 0.0;
+
+    public:
+        FixedMirror(const Colour &colour, double reflectivity)
+            : colour_(colour), reflectivity_(reflectivity) {}
+
+        [[nodiscard]] Colour shade(const HitInfo &, const Light &) const override { return colour_; }
+        [[nodiscard]] double reflectivity() const override { return reflectivity_; }
+    };
+
+    // Red mirror floor at y = -1 facing a blue mirror ceiling at y = 3.
+    // The light travels along x, parallel to both planes, so nothing is ever in shadow.
+    Scene facingMirrorsScene(double reflectivity, unsigned int maxReflections)
+    {
+        Scene scene(Light(Vector(1.0, 0.0, 0.0), Colour(1.0, 1.0, 1.0)));
+        scene.setMaxReflections(maxReflections);
+
+        auto floor = std::make_shared<FixedMirror>(Colour(1.0, 0.0, 0.0), reflectivity);
+        auto ceiling = std::make_shared<FixedMirror>(Colour(0.0, 0.0, 1.0), reflectivity);
+
+        scene.addShape(std::make_unique<Plane>(Vector(0.0, -1.0, 0.0), Vector(0.0, 1.0, 0.0), floor));
+        scene.addShape(std::make_unique<Plane>(Vector(0.0, 3.0, 0.0), Vector(0.0, -1.0, 0.0), ceiling));
+        return scene;
+    }
+
+} // namespace
+
+TEST_CASE("Scene::trace returns the background when the reflected ray escapes", "[scene][reflection]")
+{
+    Scene scene(Light(Vector(0.0, 1.0, 0.0), Colour(1.0, 1.0, 1.0)), Colour(0.1, 0.2, 0.3));
+    scene.setMaxReflections(1);
+    auto floor = std::make_shared<LambertShader>(Colour(0.8, 0.8, 0.8), 1.0);
+    scene.addShape(std::make_unique<Plane>(Vector(0.0, -1.0, 0.0), Vector(0.0, 1.0, 0.0), floor));
+
+    requireColoursEqual(scene.trace(diagonalRay()), Colour(0.1, 0.2, 0.3));
+}
+
+TEST_CASE("Scene::trace does not bounce when reflectivity is 0", "[scene][reflection]")
+{
+    requireColoursEqual(facingMirrorsScene(0.0, 5).trace(diagonalRay()), Colour(1.0, 0.0, 0.0));
+}
+
+TEST_CASE("Scene::trace stops bouncing at maxReflections", "[scene][reflection]")
+{
+    // floor, ceiling, floor: 0.5*F + 0.5*(0.5*C + 0.5*F) = 0.75*F + 0.25*C
+    requireColoursEqual(facingMirrorsScene(0.5, 2).trace(diagonalRay()), Colour(0.75, 0.0, 0.25));
+}
+
+TEST_CASE("Scene::trace terminates between two facing perfect mirrors", "[scene][reflection]")
+{
+    // Hits alternate floor, ceiling, floor, ceiling: the 4th hit (depth 3) is the ceiling.
+    requireColoursEqual(facingMirrorsScene(1.0, 3).trace(diagonalRay()), Colour(0.0, 0.0, 1.0));
+}
