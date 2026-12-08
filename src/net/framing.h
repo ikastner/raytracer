@@ -6,7 +6,7 @@
 
 namespace net {
 
-inline constexpr std::uint32_t kMaxFrameSize = 16u * 1024u * 1024u;
+inline constexpr std::uint32_t kMaxFrameSize = 64u * 1024u * 1024u;
 
 // Writes a 4-byte big-endian length prefix followed by payload to fd.
 // Throws std::invalid_argument if payload is empty or exceeds kMaxFrameSize.

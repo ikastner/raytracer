@@ -48,7 +48,7 @@ void readAll(int fd, char* data, std::size_t size) {
 
 void writeFrame(int fd, std::string_view payload) {
     if (payload.empty() || payload.size() > kMaxFrameSize) {
-        throw std::invalid_argument("Frame payload size must be in [1, 16 MiB]");
+        throw std::invalid_argument("Frame payload size must be in [1, 64 MiB]");
     }
     const std::uint32_t netLen = htonl(static_cast<std::uint32_t>(payload.size()));
     writeAll(fd, reinterpret_cast<const char*>(&netLen), sizeof(netLen));
