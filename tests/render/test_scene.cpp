@@ -184,3 +184,38 @@ TEST_CASE("Scene::trace terminates between two facing perfect mirrors", "[scene]
     // Hits alternate floor, ceiling, floor, ceiling: the 4th hit (depth 3) is the ceiling.
     requireColoursEqual(facingMirrorsScene(1.0, 3).trace(diagonalRay()), Colour(0.0, 0.0, 1.0));
 }
+
+namespace
+{
+
+    // Mirror floor reflecting a lit wall; an optional sphere above the wall hit point blocks the sun.
+    Scene shadowInMirrorScene(bool withBlocker)
+    {
+        Scene scene(Light(Vector(0.0, 1.0, 0.0), Colour(1.0, 1.0, 1.0)), Colour(0.0, 0.0, 0.0), 0.15);
+        scene.setMaxReflections(1);
+
+        auto floor = std::make_shared<LambertShader>(Colour(0.8, 0.8, 0.8), 1.0);
+        auto wall = std::make_shared<FlatShader>(Colour(0.2, 0.4, 0.6));
+
+        scene.addShape(std::make_unique<Plane>(Vector(0.0, -1.0, 0.0), Vector(0.0, 1.0, 0.0), floor));
+        scene.addShape(std::make_unique<Triangle>(Vector(2.0, 0.0, -1.0),
+                                                  Vector(2.0, 0.0, 1.0),
+                                                  Vector(2.0, 2.0, 0.0),
+                                                  wall));
+        if (withBlocker)
+        {
+            scene.addShape(std::make_unique<Sphere>(Vector(2.0, 3.0, 0.0), 0.5));
+        }
+        return scene;
+    }
+
+} // namespace
+
+TEST_CASE("Scene::trace shows a cast shadow seen in a mirror", "[scene][reflection]")
+{
+    // The mirror shows the wall point (2, 1, 0). Lit, it keeps its colour.
+    requireColoursEqual(shadowInMirrorScene(false).trace(diagonalRay()), Colour(0.2, 0.4, 0.6));
+
+    // With a sphere above that point the reflected wall is in shadow: ambient only, 0.15 * colour.
+    requireColoursEqual(shadowInMirrorScene(true).trace(diagonalRay()), Colour(0.03, 0.06, 0.09));
+}
