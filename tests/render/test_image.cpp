@@ -41,3 +41,32 @@ TEST_CASE("Image throws std::out_of_range on out-of-bounds access", "[image]") {
     REQUIRE_THROWS_AS(img.pixelAt(5, 0), std::out_of_range);
     REQUIRE_THROWS_AS(img.pixelAt(0, 3), std::out_of_range);
 }
+
+TEST_CASE("Image::blit copies tile pixels to destination coordinates", "[image]") {
+    Image dst(5, 4);
+    Image tile(2, 2);
+    tile.setPixel(0, 0, Colour(0.1, 0.2, 0.3));
+    tile.setPixel(1, 0, Colour(0.4, 0.5, 0.6));
+    tile.setPixel(0, 1, Colour(0.7, 0.8, 0.9));
+    tile.setPixel(1, 1, Colour(1.0, 0.0, 0.5));
+
+    dst.blit(tile, 2, 1);
+
+    REQUIRE_THAT(dst.pixelAt(2, 1).get_r(), WithinAbs(0.1, 1e-6));
+    REQUIRE_THAT(dst.pixelAt(3, 1).get_g(), WithinAbs(0.5, 1e-6));
+    REQUIRE_THAT(dst.pixelAt(2, 2).get_b(), WithinAbs(0.9, 1e-6));
+    REQUIRE_THAT(dst.pixelAt(3, 2).get_r(), WithinAbs(1.0, 1e-6));
+
+    // Pixels outside the blitted region remain black
+    REQUIRE_THAT(dst.pixelAt(0, 0).get_r(), WithinAbs(0.0, 1e-6));
+    REQUIRE_THAT(dst.pixelAt(4, 3).get_b(), WithinAbs(0.0, 1e-6));
+}
+
+TEST_CASE("Image::blit throws std::out_of_range when tile exceeds destination bounds", "[image]") {
+    Image dst(4, 4);
+    Image tile(2, 2);
+
+    REQUIRE_THROWS_AS(dst.blit(tile, 3, 0), std::out_of_range);
+    REQUIRE_THROWS_AS(dst.blit(tile, 0, 3), std::out_of_range);
+    REQUIRE_THROWS_AS(dst.blit(tile, 4, 4), std::out_of_range);
+}

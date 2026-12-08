@@ -1,17 +1,19 @@
 #include <filesystem>
 #include <iostream>
 #include <memory>
+#include <string>
 
 #include "colour/colour.h"
 #include "geometry/plane.h"
 #include "geometry/sphere.h"
 #include "geometry/triangle.h"
-#include "io/jpeg_saver.h"
+#include "io/png_saver.h"
 #include "light/light.h"
 #include "material/lambert_shader.h"
 #include "math/vector.h"
 #include "render/camera.h"
 #include "render/image.h"
+#include "render/renderer.h"
 #include "render/scene.h"
 
 int main()
@@ -23,7 +25,11 @@ int main()
     {
         std::filesystem::current_path("..");
     }
-    std::filesystem::create_directories("output");
+
+    const std::filesystem::path outFile(outputPath);
+    if (outFile.has_parent_path()) {
+        std::filesystem::create_directories(outFile.parent_path());
+    }
 
     const Light sun(Vector(-1.0, 1.5, -1.0), Colour(1.0, 1.0, 0.95));
     Scene scene(sun, Colour(0.45, 0.65, 0.95), 0.15);
@@ -52,8 +58,8 @@ int main()
         }
     }
 
-    const JpegSaver saver("output/m2_scene.jpg");
+    const PngSaver saver(outputPath);
     saver.save(img);
-    std::cout << "Rendered output/m2_scene.jpg (" << width << "x" << height << ")\n";
+    std::cout << "Rendered " << outputPath << " (" << width << "x" << height << ")\n";
     return 0;
 }

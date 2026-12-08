@@ -21,4 +21,5 @@ public:
 
     void setPixel(unsigned int x, unsigned int y, const Colour& colour);
     [[nodiscard]] const Colour& pixelAt(unsigned int x, unsigned int y) const;
+    void blit(const Image& tileImage, unsigned int dstX, unsigned int dstY);
 };
