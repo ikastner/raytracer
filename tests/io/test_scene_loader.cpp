@@ -15,29 +15,28 @@ const char* validScene = R"json(
 {
   "image": {"width": 3, "height": 5},
   "camera": {
-    "eye": [1, 2, -3],
-    "screenCentre": [1, 2, 1],
+    "eye": {"x": 1, "y": 2, "z": -3},
+    "screenCentre": {"x": 1, "y": 2, "z": 1},
     "screenWidth": 6
   },
   "reflections": 2,
   "ambient": 0.1,
-  "background": [0.1, 0.2, 0.3],
+  "background": {"r": 0.1, "g": 0.2, "b": 0.3},
   "sun": {
-    "direction": [1, -1.5, 0.8],
-    "colour": [1, 1, 1]
+    "direction": {"x": 1, "y": -1.5, "z": 0.8}
   },
   "objects": [
     {
       "type": "sphere",
-      "centre": [0, 0, 1],
+      "position": {"x": 0, "y": 0, "z": 1},
       "radius": 1,
-      "material": {"colour": [0.9, 0.2, 0.1], "reflectivity": 0.5}
+      "material": {"colour": {"r": 0.9, "g": 0.2, "b": 0.1}, "reflectivity": 0.5}
     },
     {
       "type": "plane",
-      "point": [0, -1, 0],
-      "normal": [0, 1, 0],
-      "material": {"colour": [0.7, 0.7, 0.7], "reflectivity": 0.2}
+      "position": {"x": 0, "y": -1, "z": 0},
+      "normal": {"x": 0, "y": 1, "z": 0},
+      "material": {"colour": {"r": 0.7, "g": 0.7, "b": 0.7}, "reflectivity": 0.2}
     }
   ]
 }

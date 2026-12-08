@@ -1,16 +1,15 @@
 {
   "image": {"width": 3, "height": 5},
   "camera": {
-    "eye": [0, 0, -1],
-    "screenCentre": [0, 0, 1],
+    "eye": {"x": 0, "y": 0, "z": -1},
+    "screenCentre": {"x": 0, "y": 0, "z": 1},
     "screenWidth": 2
   },
   "reflections": 0,
   "ambient": 0.1,
-  "background": [0.1, 0.2, 0.3],
+  "background": {"r": 0.1, "g": 0.2, "b": 0.3},
   "sun": {
-    "direction": [1, -1.5, 0.8],
-    "colour": [1, 1, 1]
+    "direction": {"x": 1, "y": -1.5, "z": 0.8}
   },
   "objects": []
 }

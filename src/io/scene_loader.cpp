@@ -17,11 +17,17 @@ namespace {
 using Json = nlohmann::json;
 
 Vector readVector(const Json& values) {
-    return Vector(values.at(0).get<double>(), values.at(1).get<double>(), values.at(2).get<double>());
+    return Vector(
+        values.at("x").get<double>(),
+        values.at("y").get<double>(),
+        values.at("z").get<double>());
 }
 
 Colour readColour(const Json& values) {
-    return Colour(values.at(0).get<double>(), values.at(1).get<double>(), values.at(2).get<double>());
+    return Colour(
+        values.at("r").get<double>(),
+        values.at("g").get<double>(),
+        values.at("b").get<double>());
 }
 
 std::shared_ptr<const Material> readMaterial(const Json& object) {
@@ -37,13 +43,13 @@ std::unique_ptr<Shape> readShape(const Json& object) {
 
     if (type == "sphere") {
         return std::make_unique<Sphere>(
-            readVector(object.at("centre")),
+            readVector(object.at("position")),
             object.at("radius").get<double>(),
             material);
     }
     if (type == "plane") {
         return std::make_unique<Plane>(
-            readVector(object.at("point")),
+            readVector(object.at("position")),
             readVector(object.at("normal")),
             material);
     }
@@ -76,7 +82,7 @@ Camera readCamera(const Json& root, unsigned int width, unsigned int height) {
 
 Scene readScene(const Json& root) {
     const Json& sun = root.at("sun");
-    const Light light(readVector(sun.at("direction")) * -1.0, readColour(sun.at("colour")));
+    const Light light(readVector(sun.at("direction")) * -1.0, Colour(1.0, 1.0, 1.0));
     Scene scene(light, readColour(root.at("background")), root.at("ambient").get<double>());
     scene.setMaxReflections(root.at("reflections").get<unsigned int>());
     for (const Json& object : root.at("objects")) {
